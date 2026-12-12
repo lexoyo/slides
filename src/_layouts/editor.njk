@@ -6,28 +6,18 @@ favicon: favicon-editor.svg
 
 <div class="editor-container">
     <header class="editor-header">
+        <a href="/admin" class="btn btn-secondary" title="Back to dashboard" aria-label="Back to dashboard">←<span class="btn-label"> Dashboard</span></a>
+        <span id="deck-title" class="deck-title"></span>
         <div class="editor-actions">
-            <a href="/admin" class="btn btn-secondary">← Dashboard</a>
-            <select id="theme-selector" class="theme-selector">
-                <option value="light">Light</option>
-                <option value="dark">Dark</option>
-            </select>
-            <button id="save-btn" class="btn btn-primary">Save</button>
-            <button id="preview-btn" class="btn btn-secondary">Toggle Preview</button>
-            <a href="/logout" class="btn btn-link">Logout</a>
+            <label for="image-upload" class="btn btn-upload" title="Upload image" aria-label="Upload image">📎<span class="btn-label"> Image</span></label>
+            <input type="file" id="image-upload" accept="image/*" hidden>
+            <button id="preview-btn" class="btn btn-secondary" title="Toggle preview" aria-label="Toggle preview" aria-pressed="false">👁<span class="btn-label"> Preview</span></button>
+            <button id="save-btn" class="btn btn-primary" disabled>Save</button>
         </div>
     </header>
 
     <div class="editor-main">
         <div class="editor-pane">
-            <div class="pane-header">
-                <div class="header-actions">
-                    <label for="image-upload" class="btn-upload" title="Upload image">
-                        📎 Upload Image
-                    </label>
-                    <input type="file" id="image-upload" accept="image/*" style="display: none;">
-                </div>
-            </div>
             <div class="editor-wrapper">
                 <textarea id="markdown-editor" class="markdown-textarea"></textarea>
                 <div id="upload-overlay" class="upload-overlay">
@@ -44,27 +34,6 @@ favicon: favicon-editor.svg
             </div>
             <iframe id="preview-iframe" class="preview-iframe"></iframe>
         </div>
-    </div>
-
-    <div class="editor-help">
-        <details>
-            <summary>Markdown Help</summary>
-            <div class="help-content">
-                <h3>Basic Syntax</h3>
-                <ul>
-                    <li><code># Heading 1</code> - Main title</li>
-                    <li><code>## Heading 2</code> - Subtitle</li>
-                    <li><code>**bold**</code> - Bold text</li>
-                    <li><code>*italic*</code> - Italic text</li>
-                    <li><code>- item</code> - List item</li>
-                    <li><code>---</code> - Slide separator</li>
-                </ul>
-                <h3>Presenter Notes</h3>
-                <pre><code>&lt;!-- notes
-Your private notes here
---&gt;</code></pre>
-            </div>
-        </details>
     </div>
 
     <div id="toast" class="toast"></div>

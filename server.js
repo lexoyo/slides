@@ -589,14 +589,13 @@ app.get('/api/presentations/:id', (req, res) => {
 // API endpoint to save markdown content
 app.post('/api/slides/content', requireAuth, (req, res) => {
     try {
-        const { content, id, theme } = req.body;
+        const { content, id } = req.body;
         if (typeof content !== 'string') {
             return res.status(400).json({ error: 'Invalid content' });
         }
 
         const presentationId = id || 'default';
         const mdPath = path.join(__dirname, 'src', 'presentations', `${presentationId}.md`);
-        const jsonPath = path.join(__dirname, 'src', 'presentations', `${presentationId}.json`);
 
         // Read existing file to preserve frontmatter
         let frontmatter = '---\nlayout: presentation.njk\ntitle: My Presentation\neleventyExcludeFromCollections: true\n---\n';
@@ -611,16 +610,6 @@ app.post('/api/slides/content', requireAuth, (req, res) => {
         // Write the markdown file with frontmatter
         const fullContent = frontmatter + content;
         fs.writeFileSync(mdPath, fullContent, 'utf8');
-
-        // Update metadata modified date and theme
-        if (fs.existsSync(jsonPath)) {
-            const metadata = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
-            metadata.modified = new Date().toISOString().split('T')[0];
-            if (theme) {
-                metadata.theme = theme;
-            }
-            fs.writeFileSync(jsonPath, JSON.stringify(metadata, null, 2), 'utf8');
-        }
 
         // Also update src/index.md for backwards compatibility
         const srcPath = path.join(__dirname, 'src', 'index.md');

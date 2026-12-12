@@ -7,10 +7,8 @@ class SlideEditor {
         this.previewBtn = document.getElementById('preview-btn');
         this.refreshPreviewBtn = document.getElementById('refresh-preview-btn');
         this.toast = document.getElementById('toast');
-        this.themeSelector = document.getElementById('theme-selector');
 
         this.debounceTimer = null;
-        this.currentTheme = 'light';
 
         // Get presentation ID from URL
         const params = new URLSearchParams(window.location.search);
@@ -20,9 +18,9 @@ class SlideEditor {
     }
 
     async init() {
-        // Load initial content and metadata
+        // Load initial content
         await this.loadContent();
-        await this.loadMetadata();
+        this.loadTitle();
 
         // Setup event listeners
         this.setupEventListeners();
@@ -31,23 +29,17 @@ class SlideEditor {
         this.loadPreview();
     }
 
-    async loadMetadata() {
-        try {
-            const response = await fetch(`/api/presentations/${this.presentationId}`);
-
-            if (response.status === 401) {
-                window.location.href = '/login';
-                return;
-            }
-
-            if (response.ok) {
-                const metadata = await response.json();
-                this.currentTheme = metadata.theme || 'light';
-                this.themeSelector.value = this.currentTheme;
-            }
-        } catch (error) {
-            console.error('Error loading metadata:', error);
+    async loadTitle() {
+        const response = await fetch(`/api/presentations/${this.presentationId}`);
+        if (response.ok) {
+            const { title } = await response.json();
+            document.getElementById('deck-title').textContent = title;
+            document.title = `${title} - Slide Editor`;
         }
+    }
+
+    updateSaveState() {
+        this.saveBtn.disabled = this.editor.value === this.savedContent;
     }
 
     async loadContent() {
@@ -69,6 +61,7 @@ class SlideEditor {
                 console.log('Content length:', data.content?.length);
 
                 this.editor.value = data.content || '';
+                this.savedContent = this.editor.value;
                 console.log('Editor value set, length:', this.editor.value.length);
             } else {
                 console.error('Response not ok:', response.status, response.statusText);
@@ -83,6 +76,7 @@ class SlideEditor {
     setupEventListeners() {
         // Save button
         this.saveBtn.addEventListener('click', () => this.saveContent());
+        this.editor.addEventListener('input', () => this.updateSaveState());
 
         // Preview toggle (for mobile)
         if (this.previewBtn) {
@@ -98,12 +92,6 @@ class SlideEditor {
 
         // Drag and drop
         this.setupDragAndDrop();
-
-        // Theme selector
-        this.themeSelector.addEventListener('change', (e) => {
-            this.currentTheme = e.target.value;
-            this.showToast(`Theme changed to ${this.currentTheme}. Save to apply.`, 'info');
-        });
 
         // Keyboard shortcuts
         document.addEventListener('keydown', (e) => {
@@ -217,6 +205,7 @@ class SlideEditor {
         const newCursorPos = cursorPos + markdown.length;
         this.editor.setSelectionRange(newCursorPos, newCursorPos);
         this.editor.focus();
+        this.updateSaveState();
     }
 
 
@@ -234,8 +223,7 @@ class SlideEditor {
                 },
                 body: JSON.stringify({
                     content,
-                    id: this.presentationId,
-                    theme: this.currentTheme
+                    id: this.presentationId
                 }),
             });
 
@@ -246,11 +234,8 @@ class SlideEditor {
             }
 
             if (response.ok) {
-                const data = await response.json();
-                this.showToast(data.message || 'Saved successfully!');
-
-                // Trigger rebuild (you may want to add a rebuild endpoint)
-                this.showToast('Remember to rebuild: npm run build', 'info');
+                this.savedContent = content;
+                this.showToast('Saved');
             } else {
                 const error = await response.json();
                 this.showToast(error.error || 'Failed to save', 'error');
@@ -259,8 +244,8 @@ class SlideEditor {
             console.error('Error saving content:', error);
             this.showToast('Failed to save content', 'error');
         } finally {
-            this.saveBtn.disabled = false;
             this.saveBtn.textContent = 'Save';
+            this.updateSaveState();
         }
     }
 
@@ -278,8 +263,13 @@ class SlideEditor {
                 editorMain.style.gridTemplateColumns = '1fr 1fr';
             }
         } else {
-            // Mobile: toggle visible class
-            previewPane.classList.toggle('visible');
+            // Mobile: the preview replaces the editor
+            const showPreview = previewPane.classList.toggle('visible');
+            editorMain.classList.toggle('show-preview', showPreview);
+            this.previewBtn.setAttribute('aria-pressed', showPreview);
+            if (showPreview) {
+                this.loadPreview();
+            }
         }
     }
 
