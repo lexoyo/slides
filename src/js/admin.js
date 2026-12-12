@@ -49,7 +49,7 @@ class AdminDashboard {
         const [key, direction] = this.sortSelect.value.split('-');
         const sorted = [...this.presentations].sort((a, b) => {
             const order = key === 'title'
-                ? a.title.localeCompare(b.title, undefined, { sensitivity: 'base' })
+                ? String(a.title).localeCompare(String(b.title), undefined, { sensitivity: 'base' })
                 : String(a[key]).localeCompare(String(b[key]));
             return direction === 'asc' ? order : -order;
         });

@@ -164,7 +164,7 @@ function getPresentationMetadata(id) {
     }
 
     const fileContent = fs.readFileSync(mdPath, 'utf8');
-    const { data } = matter(fileContent);
+    const { data } = matter(fileContent, {});
 
     return {
         id,
@@ -183,7 +183,7 @@ function updatePresentationMetadata(id, updates) {
     }
 
     const fileContent = fs.readFileSync(mdPath, 'utf8');
-    const parsed = matter(fileContent);
+    const parsed = matter(fileContent, {});
 
     // Update metadata
     parsed.data = {
@@ -546,7 +546,7 @@ app.post('/api/presentations/:id/duplicate', requireAuth, (req, res) => {
 
         // Read source presentation
         const sourceContent = fs.readFileSync(sourceMdPath, 'utf8');
-        const parsed = matter(sourceContent);
+        const parsed = matter(sourceContent, {});
 
         // Update metadata for the copy
         const sourceMetadata = getPresentationMetadata(id);
@@ -599,7 +599,7 @@ app.post('/api/slides/content', requireAuth, (req, res) => {
 
         let data = { layout: 'presentation.njk', title: 'My Presentation', eleventyExcludeFromCollections: true };
         if (fs.existsSync(mdPath)) {
-            data = { ...matter(fs.readFileSync(mdPath, 'utf8')).data };
+            data = matter(fs.readFileSync(mdPath, 'utf8'), {}).data;
         }
         data.modified = new Date().toISOString();
 

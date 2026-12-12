@@ -210,6 +210,7 @@ class SlideEditor {
 
 
     async saveContent() {
+        if (this.saveBtn.disabled) return;
         const content = this.editor.value;
 
         this.saveBtn.disabled = true;
