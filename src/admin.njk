@@ -8,17 +8,24 @@ permalink: /admin/index.html
 
 <div class="admin-container">
     <header class="admin-header">
-        <h1>Admin Dashboard</h1>
-        <a href="/logout" class="btn btn-link">Logout</a>
+        <h1>Presentations</h1>
+        <a href="/logout" class="btn btn-secondary">Logout</a>
     </header>
 
 
     <main class="admin-main">
         <section class="presentations-section">
             <div class="section-header">
-                <h2>Presentations</h2>
+                <select id="sort-select" class="sort-select" aria-label="Sort presentations">
+                    <option value="modified-desc">Last modified, newest first</option>
+                    <option value="modified-asc">Last modified, oldest first</option>
+                    <option value="created-desc">Created, newest first</option>
+                    <option value="created-asc">Created, oldest first</option>
+                    <option value="title-asc">Title, A to Z</option>
+                    <option value="title-desc">Title, Z to A</option>
+                </select>
                 <button id="new-presentation-btn" class="btn btn-primary">
-                    + New Presentation
+                    + New<span class="btn-label"> Presentation</span>
                 </button>
             </div>
 
@@ -39,7 +46,7 @@ permalink: /admin/index.html
         <div class="modal-body">
             <div class="form-group">
                 <label for="presentation-id">ID (lowercase, hyphens only)</label>
-                <input type="text" id="presentation-id" placeholder="my-presentation" pattern="[a-z0-9-]+" required>
+                <input type="text" id="presentation-id" placeholder="my-presentation" pattern="[a-z0-9\-]+" required>
             </div>
             <div class="form-group">
                 <label for="presentation-title">Title</label>

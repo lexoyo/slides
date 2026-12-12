@@ -189,7 +189,7 @@ function updatePresentationMetadata(id, updates) {
     parsed.data = {
         ...parsed.data,
         ...updates,
-        modified: new Date().toISOString().split('T')[0]
+        modified: new Date().toISOString()
     };
 
     // Write back to file
@@ -449,8 +449,8 @@ app.post('/api/presentations', requireAuth, (req, res) => {
             title: title || 'New Presentation',
             description: description || '',
             theme: 'light',
-            created: new Date().toISOString().split('T')[0],
-            modified: new Date().toISOString().split('T')[0],
+            created: new Date().toISOString(),
+            modified: new Date().toISOString(),
             eleventyExcludeFromCollections: true
         };
 
@@ -553,8 +553,8 @@ app.post('/api/presentations/:id/duplicate', requireAuth, (req, res) => {
         parsed.data = {
             ...parsed.data,
             title: newTitle || `${sourceMetadata.title} (Copy)`,
-            created: new Date().toISOString().split('T')[0],
-            modified: new Date().toISOString().split('T')[0]
+            created: new Date().toISOString(),
+            modified: new Date().toISOString()
         };
 
         // Write new presentation
@@ -597,18 +597,13 @@ app.post('/api/slides/content', requireAuth, (req, res) => {
         const presentationId = id || 'default';
         const mdPath = path.join(__dirname, 'src', 'presentations', `${presentationId}.md`);
 
-        // Read existing file to preserve frontmatter
-        let frontmatter = '---\nlayout: presentation.njk\ntitle: My Presentation\neleventyExcludeFromCollections: true\n---\n';
+        let data = { layout: 'presentation.njk', title: 'My Presentation', eleventyExcludeFromCollections: true };
         if (fs.existsSync(mdPath)) {
-            const existingContent = fs.readFileSync(mdPath, 'utf8');
-            const frontmatterMatch = existingContent.match(/^---[\s\S]*?---\n/);
-            if (frontmatterMatch) {
-                frontmatter = frontmatterMatch[0];
-            }
+            data = { ...matter(fs.readFileSync(mdPath, 'utf8')).data };
         }
+        data.modified = new Date().toISOString();
 
-        // Write the markdown file with frontmatter
-        const fullContent = frontmatter + content;
+        const fullContent = matter.stringify(content, data);
         fs.writeFileSync(mdPath, fullContent, 'utf8');
 
         // Also update src/index.md for backwards compatibility

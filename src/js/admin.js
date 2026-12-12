@@ -6,6 +6,8 @@ class AdminDashboard {
         this.editInfoModal = document.getElementById('edit-info-modal');
         this.toast = document.getElementById('toast');
         this.currentEditingId = null;
+        this.sortSelect = document.getElementById('sort-select');
+        this.sortSelect.value = localStorage.getItem('adminSort') || 'modified-desc';
         this.init();
     }
 
@@ -44,7 +46,15 @@ class AdminDashboard {
             return;
         }
 
-        container.innerHTML = this.presentations.map(pres => `
+        const [key, direction] = this.sortSelect.value.split('-');
+        const sorted = [...this.presentations].sort((a, b) => {
+            const order = key === 'title'
+                ? a.title.localeCompare(b.title, undefined, { sensitivity: 'base' })
+                : String(a[key]).localeCompare(String(b[key]));
+            return direction === 'asc' ? order : -order;
+        });
+
+        container.innerHTML = sorted.map(pres => `
             <div class="presentation-card">
                 <div class="card-header">
                     <div class="card-title-row">
@@ -57,8 +67,8 @@ class AdminDashboard {
                 </div>
                 <p class="card-description">${this.escapeHtml(pres.description || 'No description')}</p>
                 <div class="card-meta">
-                    <span>Created: ${pres.created}</span>
-                    <span>Modified: ${pres.modified}</span>
+                    <span>Created: ${String(pres.created).slice(0, 10)}</span>
+                    <span>Modified: ${String(pres.modified).slice(0, 10)}</span>
                 </div>
                 <div class="card-actions">
                     <button class="card-btn btn-edit" onclick="admin.editPresentation('${pres.id}')">Edit</button>
@@ -75,6 +85,11 @@ class AdminDashboard {
     }
 
     setupEventListeners() {
+        this.sortSelect.addEventListener('change', () => {
+            localStorage.setItem('adminSort', this.sortSelect.value);
+            this.renderPresentations();
+        });
+
         document.getElementById('new-presentation-btn').addEventListener('click', () => {
             this.openModal();
         });
