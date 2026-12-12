@@ -159,6 +159,21 @@ See [PRESENTATIONS.md](PRESENTATIONS.md) for detailed documentation on managing 
 
 3. The app will build automatically and be available at your CapRover domain
 
+### Releasing a New Version
+
+Once the app exists in CapRover, releases go through GitHub Actions (`.github/workflows/prod.yml`). Pushing commits does not deploy: pushing any tag does, and only what is committed at that tag is deployed. From a clean working tree:
+
+```bash
+npm version patch
+git push --follow-tags
+```
+
+`npm version` bumps the version in `package.json` and creates the matching tag. A pre-release version (`npm version prerelease --preid=beta`, giving e.g. `1.0.34-beta.0`) is deployed to the app named in the `MAIN_APP_NAME` secret instead of `APP_NAME`.
+
+Check the run in the repository's Actions tab, then `GET /health` on the app's domain.
+
+A redeploy keeps the data only if the CapRover app maps these two persistent directories: `/app/src/presentations` (presentations) and `/app/presentations` (uploads). Presenter sessions are not persisted: a release logs presenters out.
+
 ### Environment Variables
 
 - `PORT`: Server port (default: 3000)
